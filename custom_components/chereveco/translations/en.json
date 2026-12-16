@@ -1,0 +1,56 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Back up a site",
+        "description": "Home Assistant keeps a complete copy of a chereveco site's settings, secrets included, so the site can be restored if every board is wiped. Keep Home Assistant's backups encrypted.\n\nOn the web page of the site's hub board, under **Back up to Home Assistant**, enter:\n\n**{address}**\n\nThen select Submit here."
+      },
+      "code": {
+        "title": "The board's code",
+        "description": "Type the 6-digit code the board shows. Then tap **Allow** on the board.",
+        "data": {
+          "code": "Code"
+        }
+      }
+    },
+    "progress": {
+      "wait_board": "Waiting for the board. On the hub's web page, under Back up to Home Assistant, enter {address}.",
+      "wait_allow": "Waiting for Allow on the board."
+    },
+    "error": {
+      "wrong_code": "That isn't the code the board shows. After three wrong codes the pairing ends."
+    },
+    "abort": {
+      "no_board": "No board asked within 10 minutes. Start again when the board is ready.",
+      "pairing_ended": "The pairing ended: a wrong code three times, the board cancelled it, or it took longer than 10 minutes.",
+      "backed_up_again": "{site} was already backed up here. Its copy is kept and backing up continues.",
+      "already_configured": "This site is already backed up here.",
+      "no_site": "That site isn't in the store.",
+      "backed_up": "{site} is backed up here. Its boards appear with the hub's next report, within a few minutes."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connected": {
+        "name": "Connected"
+      }
+    },
+    "sensor": {
+      "last_backup": {
+        "name": "Last complete backup"
+      },
+      "settings": {
+        "name": "Settings"
+      },
+      "hub": {
+        "name": "Hub"
+      },
+      "address": {
+        "name": "IP address"
+      },
+      "last_seen": {
+        "name": "Last seen"
+      }
+    }
+  }
+}
