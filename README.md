@@ -23,7 +23,7 @@ a board. The protocol is chereveco's `docs/ring-protocol.md`, sections 10-12, an
 ## Backing up a site
 
 1. Settings → Devices & services → Add integration → **Chereveco**. Home Assistant shows the
-   address to enter, such as `192.0.2.20:8123`.
+   address to enter, such as `ha.example.com:8123` (a name, if your network has one, survives a move).
 2. On the hub board's web page, under **Back up to Home Assistant**, enter that address. The
    board shows a 6-digit code. Type it into Home Assistant, then tap **Allow** on the board.
 3. The site gets its entry, titled by its name. Its boards appear with the hub's next report, within a
