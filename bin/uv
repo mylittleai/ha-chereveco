@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# uv with every path inside the repository (bin/env.sh). Example: bin/uv run pytest
+source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+cd "$ROOT" && exec uv "$@"
