@@ -1,5 +1,5 @@
-"""The site's backup (last complete backup, settings held, its hub) and each board's IP address
-(a diagnostic, off until enabled)."""
+"""The site's backup (last complete backup, settings held, its hub), and each board's last seen
+time and IP address: diagnostics, off until enabled, because each hub report changes them."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ChereConfigEntry,
                             async_add_entities: AddConfigEntryEntitiesCallback) -> None:
     data = entry.runtime_data
     async_add_entities([LastBackup(data), Settings(data), Hub(data)])
-    add_boards(entry, async_add_entities, "sensor", lambda data, member: [Address(data, member)])
+    add_boards(entry, async_add_entities, "sensor", lambda data, member: [LastSeen(data, member), Address(data, member)])
 
 
 class LastBackup(SiteEntity, SensorEntity):
@@ -74,3 +74,17 @@ class Address(BoardEntity, SensorEntity):
     def native_value(self) -> str | None:
         row = self.row
         return (row and row["ip"]) or None
+
+
+class LastSeen(BoardEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, data: SiteData, member: str) -> None:
+        super().__init__(data, member, "last_seen")
+
+    @property
+    def native_value(self) -> datetime | None:
+        row = self.row
+        return datetime.fromtimestamp(row["seen_ms"] / 1000, UTC) if row else None

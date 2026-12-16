@@ -16,8 +16,8 @@ a board. The protocol is chereveco's `docs/ring-protocol.md`, sections 10-12, an
   hub board.
 - **A device for each board** the hub reports, linked to the site, with its model (the board
   type) and firmware (its build), and a **Connected** sensor: on if the hub saw the board in the
-  last 15 minutes. When it was last seen is an attribute. An **IP address** sensor is there but
-  off until you enable it.
+  last 15 minutes. **Last seen** and **IP address** sensors are there but off until you enable
+  them: each hub report changes them, and history would record every change.
 - Everything about the boards is as the site's hub reported it.
 
 ## Backing up a site
@@ -26,7 +26,7 @@ a board. The protocol is chereveco's `docs/ring-protocol.md`, sections 10-12, an
    address to enter, such as `192.0.2.20:8123`.
 2. On the hub board's web page, under **Back up to Home Assistant**, enter that address. The
    board shows a 6-digit code. Type it into Home Assistant, then tap **Allow** on the board.
-3. The site appears, titled by its name. Its boards appear with the hub's next report, within a
+3. The site gets its entry, titled by its name. Its boards appear with the hub's next report, within a
    few minutes.
 
 Backing up the same site again keeps its copy.
@@ -54,9 +54,10 @@ Backing up the same site again keeps its copy.
 
 ## Limits
 
-At most 16 sites, 256 settings each, and 32 boards per site. A board's last-seen time is kept
-out of Home Assistant's history; the Connected sensor's on and off are recorded, like any
-connectivity sensor. If every site is deleted and Home Assistant restarts, the integration isn't
+At most 16 sites, 256 settings each, and 32 boards per site. Home Assistant can't keep an
+integration's entity out of its history, so the sensors that change with every hub report are
+off until you enable them; Connected's on and off are recorded, like any connectivity sensor.
+If every site is deleted and Home Assistant restarts, the integration isn't
 loaded and a forgotten hub gets 404 rather than 410; it then reports the backup as failing.
 
 ## Development

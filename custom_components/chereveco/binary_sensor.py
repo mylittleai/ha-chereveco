@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import time
-from datetime import UTC, datetime
-from typing import Any
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.core import HomeAssistant
@@ -23,11 +21,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ChereConfigEntry,
 
 
 class Connected(BoardEntity, BinarySensorEntity):
-    """On if the hub saw the board recently. When it was last seen is an attribute that history
-    doesn't record: Home Assistant can't keep a whole entity out of history, only attributes."""
+    """On if the hub saw the board recently. It changes only between on and off, so history gets
+    a row per change, not per report: when the board was last seen is its own sensor, off until
+    enabled."""
 
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
-    _unrecorded_attributes = frozenset({"last_seen", "reported_by"})
 
     def __init__(self, data, member: str) -> None:
         super().__init__(data, member, "connected")
@@ -36,11 +34,3 @@ class Connected(BoardEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         row = self.row
         return None if row is None else time.time() * 1000 - row["seen_ms"] < CONNECTED_S * 1000
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:
-        row = self.row
-        if row is None:
-            return None
-        return {"last_seen": datetime.fromtimestamp(row["seen_ms"] / 1000, UTC).isoformat(),
-                "reported_by": "the site's hub"}

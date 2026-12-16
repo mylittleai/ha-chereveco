@@ -23,20 +23,34 @@
     "abort": {
       "no_board": "No board asked within 10 minutes. Start again when the board is ready.",
       "pairing_ended": "The pairing ended: a wrong code three times, the board cancelled it, or it took longer than 10 minutes.",
-      "backed_up_again": "This site was already backed up here. Its copy is kept and backing up continues.",
+      "backed_up_again": "{site} was already backed up here. Its copy is kept and backing up continues.",
       "already_configured": "This site is already backed up here.",
-      "no_site": "That site isn't in the store."
+      "no_site": "That site isn't in the store.",
+      "backed_up": "{site} is backed up here. Its boards appear with the hub's next report, within a few minutes."
     }
   },
   "entity": {
     "binary_sensor": {
-      "connected": { "name": "Connected" }
+      "connected": {
+        "name": "Connected"
+      }
     },
     "sensor": {
-      "last_backup": { "name": "Last complete backup" },
-      "settings": { "name": "Settings" },
-      "hub": { "name": "Hub" },
-      "address": { "name": "IP address" }
+      "last_backup": {
+        "name": "Last complete backup"
+      },
+      "settings": {
+        "name": "Settings"
+      },
+      "hub": {
+        "name": "Hub"
+      },
+      "address": {
+        "name": "IP address"
+      },
+      "last_seen": {
+        "name": "Last seen"
+      }
     }
   }
 }

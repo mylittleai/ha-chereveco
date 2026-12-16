@@ -27,11 +27,6 @@ def auto_enable_custom_integrations(enable_custom_integrations):
     yield
 
 
-@pytest.fixture(autouse=True)
-def fast_polls(monkeypatch):
-    monkeypatch.setattr("custom_components.chereveco.config_flow.POLL_S", 0.01)
-
-
 def hub_node(member: str | None = None, site: str = "Example") -> Node:
     member = member or secrets.token_hex(8)
     node = Node({"member": member, "profile": "0a1b2c3d", "device": "c6-amoled-216", "epoch": secrets.token_hex(8),
@@ -68,9 +63,6 @@ class Hub:
         status, body = self._post(path, json.dumps(obj).encode())
         return status, json.loads(body) if body else {}
 
-    def post_box(self, path, box):
-        return self._post(path, box)
-
     def show(self, code: str) -> None:
         self.code = code
         self.hass.loop.call_soon_threadsafe(self.code_shown.set)
@@ -84,7 +76,7 @@ class Hub:
         return board.back_up_to(self.post_json, self.show, allowed, self.invitation(), wait=lambda: time.sleep(0.01))
 
     def upload(self, stop: bool = False) -> str:
-        return self.uploader.run(self.node, self.ring_id, self.ring_key, self.post_box, self.roster, stop)
+        return self.uploader.run(self.node, self.ring_id, self.ring_key, self._post, self.roster, stop)
 
 
 async def until(condition: Callable[[], bool], timeout: float = 5) -> None:
@@ -108,24 +100,29 @@ async def setup(hass: HomeAssistant, hass_client_no_auth):
     return await hass_client_no_auth()
 
 
-async def back_up(hass: HomeAssistant, hub: Hub, code: str | None = None):
-    """The owner backs the hub's site up: HA's flow and the board together. Returns the flow's
-    last result and the board's answer (or its exception)."""
+async def start_backup(hass: HomeAssistant, hub: Hub, allowed: Callable[[], bool] = lambda: True):
+    """The owner starts Back up a site in HA and enters HA's address on the hub; returns once the
+    board shows its code and HA asks for it: (flow id, the board's job)."""
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "user"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.SHOW_PROGRESS
     flow_id = result["flow_id"]
-    job = hass.async_add_executor_job(hub.back_up)
+    hub.code_shown.clear()
+    job = hass.async_add_executor_job(hub.back_up, allowed)
     await hub.code_shown.wait()
     await until(lambda: flow_step(hass, flow_id) == "code")
-    result = await hass.config_entries.flow.async_configure(flow_id, {"code": code or hub.code})
+    return flow_id, job
+
+
+async def back_up(hass: HomeAssistant, hub: Hub):
+    """The owner backs the hub's site up: HA's flow and the board together. Returns the flow's
+    last result and the board's answer."""
+    flow_id, job = await start_backup(hass, hub)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"code": hub.code})
     if result["type"] is FlowResultType.SHOW_PROGRESS:
         await until(lambda: flow_step(hass, flow_id) != "wait_allow")
         result = await hass.config_entries.flow.async_configure(flow_id)
-    try:
-        answer = await job
-    except board.PairFailed as e:
-        answer = e
+    answer = await job
     await hass.async_block_till_done()
     return result, answer

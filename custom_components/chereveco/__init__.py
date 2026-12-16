@@ -43,12 +43,8 @@ def board_identifier(ring: str, member: str) -> tuple[str, str]:
     return (DOMAIN, f"{ring}_{member}")
 
 
-async def async_setup(hass: HomeAssistant, config: ConfigType) -> None | bool:
-    store = await async_get_store(hass)
-    entries = {entry.data[CONF_RING] for entry in hass.config_entries.async_entries(DOMAIN)}
-    for ring in store.backend.data["sites"]:
-        if ring not in entries:  # paired while its flow was closed, or before a restart
-            store.async_add_entry(ring)
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    (await async_get_store(hass)).async_reconcile()
     return True
 
 

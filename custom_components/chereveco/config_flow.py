@@ -1,11 +1,12 @@
 """Backing up a site (chereveco's docs/ring-protocol.md section 10): Home Assistant shows the
 address to enter on the hub's web page, waits for the board, takes the code the board shows (it
-is never shown here), and adds the site once the board's person taps Allow."""
+is never shown here), and waits for the board's person to tap Allow. The site's entry is made by
+the store (hub.py, through the import step), as for every site it holds."""
 
 from __future__ import annotations
 
 import asyncio
-import time
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 import voluptuous as vol
@@ -14,8 +15,8 @@ from yarl import URL
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 
-from .const import CONF_RING, DOMAIN, POLL_S
-from .hub import DATA_STORE, async_get_store
+from .const import CONF_RING, DOMAIN
+from .hub import async_get_store
 from .ring.store_wire import SESSION_S
 
 CODE = "code"
@@ -34,37 +35,36 @@ class ChereConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     def __init__(self) -> None:
-        self._sid: str | None = None
         self._task: asyncio.Task | None = None
+        self._sid: str | None = None
         self._ring: str | None = None
-        self._ended = False
+        self._backed_up: set[str] = set()  # the sites backed up here before this pairing
+
+    async def _progress(self, step_id: str, waiter: Callable[[], Awaitable[None]],
+                        next_step: Callable[[], str], **placeholders: str) -> ConfigFlowResult:
+        if self._task is None:
+            self._task = self.hass.async_create_task(waiter(), eager_start=False)
+        if not self._task.done():
+            return self.async_show_progress(step_id=step_id, progress_action=step_id,
+                                            description_placeholders=placeholders or None, progress_task=self._task)
+        self._task = None
+        return self.async_show_progress_done(next_step_id=next_step())
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        await async_get_store(self.hass)  # the boards can reach us from now on
+        store = await async_get_store(self.hass)  # the boards can reach us from now on
         if user_input is not None:
+            self._backed_up = set(store.backend.data["sites"])
             return await self.async_step_wait_board()
         return self.async_show_form(step_id="user", description_placeholders={"address": ha_address(self.hass)})
 
     async def async_step_wait_board(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if self._task is None:
-            self._task = self.hass.async_create_task(self._wait_for_board(), eager_start=False)
-        if not self._task.done():
-            return self.async_show_progress(step_id="wait_board", progress_action="wait_board",
-                                            description_placeholders={"address": ha_address(self.hass)},
-                                            progress_task=self._task)
-        self._task = None
-        return self.async_show_progress_done(next_step_id=CODE if self._sid else "no_board")
+        async def wait() -> None:
+            store = await async_get_store(self.hass)
+            self._sid = await store.async_until(
+                lambda: next((sid for sid, op, _ in store.backend.waiting() if op == "backup"), None), SESSION_S)
 
-    async def _wait_for_board(self) -> None:
-        store = await async_get_store(self.hass)
-        deadline = time.monotonic() + SESSION_S
-        while time.monotonic() < deadline:
-            for sid, op, _site in store.backend.waiting():
-                if op == "backup" and sid not in store.flows:
-                    store.flows.add(sid)
-                    self._sid = sid
-                    return
-            await asyncio.sleep(POLL_S)
+        return await self._progress("wait_board", wait, lambda: CODE if self._sid else "no_board",
+                                    address=ha_address(self.hass))
 
     async def async_step_no_board(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_abort(reason="no_board")
@@ -82,37 +82,29 @@ class ChereConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id=CODE, data_schema=vol.Schema({vol.Required(CODE): str}), errors=errors)
 
     async def async_step_wait_allow(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if self._task is None:
-            self._task = self.hass.async_create_task(self._wait_for_allow(), eager_start=False)
-        if not self._task.done():
-            return self.async_show_progress(step_id="wait_allow", progress_action="wait_allow",
-                                            progress_task=self._task)
-        self._task = None
-        return self.async_show_progress_done(next_step_id="finish" if self._ring else "ended")
+        async def wait() -> None:
+            store = await async_get_store(self.hass)
 
-    async def _wait_for_allow(self) -> None:
-        store = await async_get_store(self.hass)
-        while True:
-            state, ring = store.backend.pairing(self._sid)
-            if state == "done" or state == "ended":
-                self._ring = ring
-                return
-            await asyncio.sleep(POLL_S)
+            def finished() -> tuple[str, str | None] | None:
+                state, ring = store.backend.pairing(self._sid)
+                return (state, ring) if state in ("done", "ended") else None
+
+            self._ring = ((await store.async_until(finished, SESSION_S)) or ("ended", None))[1]
+
+        return await self._progress("wait_allow", wait, lambda: "finish" if self._ring else "ended")
 
     async def async_step_ended(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_abort(reason="pairing_ended")
 
     async def async_step_finish(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         store = await async_get_store(self.hass)
-        store.flows.discard(self._sid)
-        self._sid = None  # followed to the end: async_remove has nothing left to do
-        site = store.backend.data["sites"][self._ring]
-        await self.async_set_unique_id(self._ring)
-        self._abort_if_unique_id_configured(error="backed_up_again")
-        return self.async_create_entry(title=site["name"], data={CONF_RING: self._ring})
+        name = store.backend.data["sites"].get(self._ring, {}).get("name", "")
+        again = self._ring in self._backed_up
+        return self.async_abort(reason="backed_up_again" if again else "backed_up",
+                                description_placeholders={"site": name})
 
     async def async_step_import(self, import_data: dict[str, Any]) -> ConfigFlowResult:
-        """A site that paired while no flow was following it (closed, or HA restarted)."""
+        """Every site the store holds gets its entry this way (hub.py's async_reconcile)."""
         store = await async_get_store(self.hass)
         ring = import_data[CONF_RING]
         await self.async_set_unique_id(ring)
@@ -120,12 +112,3 @@ class ChereConfigFlow(ConfigFlow, domain=DOMAIN):
         if (site := store.backend.data["sites"].get(ring)) is None:
             return self.async_abort(reason="no_site")
         return self.async_create_entry(title=site["name"], data={CONF_RING: ring})
-
-    def async_remove(self) -> None:
-        if self._task is not None:
-            self._task.cancel()
-        if self._sid is not None and (store := self.hass.data.get(DATA_STORE)) is not None:
-            store.flows.discard(self._sid)
-            state, ring = store.backend.pairing(self._sid)
-            if ring is not None and state == "done":
-                store.async_add_entry(ring)  # finished after this flow was closed
