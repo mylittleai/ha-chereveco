@@ -172,7 +172,14 @@ class RingView(HomeAssistantView):
     async def post(self, request: web.Request, path: str) -> web.Response:
         if request.content_length is not None and request.content_length > BODY_MAX:
             return web.Response(status=413)
-        body = await request.content.read(BODY_MAX + 1)  # more than the cap: the backend refuses it
+        # A board's request can arrive in several pieces, and one read returns only what has come so
+        # far: read to the end, stopping past the cap (more than the cap: the backend refuses it).
+        body = b""
+        while len(body) <= BODY_MAX:
+            piece = await request.content.read(BODY_MAX + 1 - len(body))
+            if not piece:
+                break
+            body += piece
         status, content_type, answer = self.store.backend.http("/ring/v1/" + path, body, request.remote or "")
         await self.store.async_changed()
         self.store.async_requested()

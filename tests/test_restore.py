@@ -76,7 +76,9 @@ async def start_restore(hass: HomeAssistant, hub: Hub, allowed=lambda: True):
     flow_id = await open_window(hass, entry(hass).entry_id)
     wiped = Wiped(hub)
     job = hass.async_add_executor_job(wiped.restore, allowed)
-    await until(lambda: options_step(hass, flow_id) == "code")
+    # HA asks for the code while answering the board's reveal; the board shows it only once that
+    # answer arrives.
+    await until(lambda: options_step(hass, flow_id) == "code" and wiped.code is not None)
     return flow_id, wiped, job
 
 

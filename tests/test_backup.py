@@ -3,6 +3,7 @@ devices, deleting a site (410) and removing a board from the list."""
 
 from __future__ import annotations
 
+import asyncio
 import threading
 import time
 
@@ -215,3 +216,24 @@ async def test_a_site_stored_before_a_restart_without_an_entry_gets_one(hass: Ho
     await hass.async_block_till_done()
     [entry] = hass.config_entries.async_entries(DOMAIN)
     assert (entry.title, entry.unique_id) == ("Office", "0102030405060708")
+
+
+class SlowHub(Hub):
+    """A hub whose requests reach Home Assistant in two pieces, as a board's do over Wi-Fi."""
+
+    def _post(self, path: str, data: bytes) -> tuple[int, bytes]:
+        async def pieces():
+            yield data[: len(data) // 2]
+            await asyncio.sleep(0.05)
+            yield data[len(data) // 2:]
+
+        async def go():
+            r = await self.client.post(path, data=pieces())
+            return r.status, await r.read()
+        return asyncio.run_coroutine_threadsafe(go(), self.hass.loop).result(10)
+
+
+async def test_an_upload_that_arrives_in_pieces_is_taken_whole(hass: HomeAssistant, setup) -> None:
+    hub = SlowHub(hass, setup)
+    await back_up(hass, hub)
+    assert await hass.async_add_executor_job(hub.upload) == "complete"
