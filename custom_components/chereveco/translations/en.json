@@ -52,5 +52,33 @@
         "name": "Last seen"
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Restore a board",
+        "description": "This opens a 10-minute window in which one wiped board can restore **{site}** from Home Assistant. The window works once.\n\nSelect Submit, then on the wiped board choose **Restore from Home Assistant**, enter this Home Assistant's address if it asks, and pick {site}."
+      },
+      "code": {
+        "title": "The board's code",
+        "description": "Type the 6-digit code the board shows. Then tap **Allow** on the board.",
+        "data": {
+          "code": "Code"
+        }
+      }
+    },
+    "progress": {
+      "wait_board": "The window for {site} is open for 10 minutes. On the wiped board, choose Restore from Home Assistant and pick {site}.",
+      "wait_allow": "Waiting for Allow on the board."
+    },
+    "error": {
+      "wrong_code": "That isn't the code the board shows. After three wrong codes the pairing ends."
+    },
+    "abort": {
+      "no_board": "No board asked within 10 minutes, and the window has closed. Open a new one when the board is ready.",
+      "pairing_ended": "The pairing ended: a wrong code three times, the board cancelled it, or it took longer than 10 minutes.",
+      "no_site": "That site isn't in the store.",
+      "restoring": "The board has {site}'s settings and is checking and saving them. It then asks to join the site's hub or to become the hub."
+    }
   }
 }

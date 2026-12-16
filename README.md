@@ -31,6 +31,27 @@ a board. The protocol is chereveco's `docs/ring-protocol.md`, sections 10-12, an
 
 Backing up the same site again keeps its copy.
 
+## Restoring a board
+
+When a board has lost its settings (wiped, or replaced), it can take the site back from Home
+Assistant. If other boards of the site still work, joining the site from the board is simpler.
+
+1. The site's entry → **Configure** → Submit. This opens a 10-minute window for that site alone.
+2. On the wiped board, choose **Restore from Home Assistant**, enter Home Assistant's address if
+   it asks, and pick the site. The board shows a 6-digit code: type it into Home Assistant, then
+   tap **Allow** on the board.
+3. The board downloads the site's settings, checks them all and saves them in one step, then
+   offers to join the site's hub or to become the hub.
+
+The window works once. Closing the dialog closes it, and ends a pairing still waiting for its
+code. While no window is open, Home Assistant lists no site to anyone who asks.
+
+## Diagnostics
+
+A site's diagnostics (the entry's ⋮ menu → Download diagnostics) list its settings by name and
+time stamp, say which are secret, and give the boards as the hub reported them with their
+addresses redacted. They never contain a setting's value or the site's key.
+
 ## Deleting
 
 - **Delete the site's entry** to forget the site: its key and settings go, and its hub is told
