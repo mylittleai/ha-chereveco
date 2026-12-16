@@ -30,7 +30,9 @@ PAGE_HEADROOM = 160  # the page's own fields around its entries
 
 # A pairing session's states. Only "done" sessions are finished: they keep their answer for
 # retries and don't count as open. A restore's session reads its snapshot while "reading".
+# ENDED is never stored: it is what pairing() says of a session that is gone.
 COMMITTED, CODE, ALLOWED, READING, DONE = "committed", "code", "allowed", "reading", "done"
+ENDED = "ended"
 
 
 def _json(status, obj):
@@ -102,6 +104,19 @@ class StoreBackend:
         self.windows[handle] = {"ring": ring, "until": self.now() + WINDOW_S}
         return handle
 
+    def close_window(self, handle):
+        """Closes a restore window before its ten minutes are up: its person left. A pairing
+        started through it ends too, unless its code was typed (then only the board's Allow is
+        left): nobody is there to type it any more."""
+        self.windows.pop(handle, None)
+        for sid in [sid for sid, p in self.sessions.items()
+                    if p["op"] == "restore" and p["handle"] == handle and p["state"] in (COMMITTED, CODE)]:
+            self._end(sid)
+
+    def window_open(self, ring):
+        self._expire()
+        return any(w["ring"] == ring for w in self.windows.values())
+
     def forget(self, ring):
         """Deletes a site; later uploads for it get 410 (section 11)."""
         self.data["sites"].pop(ring, None)
@@ -125,19 +140,25 @@ class StoreBackend:
         return [(sid, p["op"], self.data["sites"].get(p["ring"], {}).get("name"))
                 for sid, p in self.sessions.items() if p["state"] == CODE]
 
+    def waiting_for(self, handle):
+        """The restore pairing through window `handle` that waits for its code, or None."""
+        self._expire()
+        return next((sid for sid, p in self.sessions.items()
+                     if p["op"] == "restore" and p["handle"] == handle and p["state"] == CODE), None)
+
     def type_code(self, sid, code):
         """The code read off the board, typed by the store's person: "match", "wrong" or "ended"."""
         self._expire()
         p = self.sessions.get(sid)
         if not p or p["state"] != CODE:
-            return "ended"
+            return ENDED
         if hmac.compare_digest(str(code).strip().encode(), p["code"].encode()):
             p["state"] = ALLOWED
             return "match"
         p["tries"] += 1
         if p["tries"] >= CODE_TRIES:
             self._end(sid)
-            return "ended"
+            return ENDED
         return "wrong"
 
     def refuse(self, sid):
@@ -151,7 +172,7 @@ class StoreBackend:
         or the site being restored; None before that."""
         self._expire()
         p = self.sessions.get(sid)
-        return ("ended", None) if p is None else (p["state"], p["ring"])
+        return (ENDED, None) if p is None else (p["state"], p["ring"])
 
     # ---- HTTP ----
 

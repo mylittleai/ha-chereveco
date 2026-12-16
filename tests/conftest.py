@@ -85,11 +85,23 @@ async def until(condition: Callable[[], bool], timeout: float = 5) -> None:
             await asyncio.sleep(0.01)
 
 
-def flow_step(hass: HomeAssistant, flow_id: str) -> str | None:
+def flow_step(hass: HomeAssistant, flow_id: str, manager=None) -> str | None:
+    """The step a flow is on, or None once it has finished. `manager`: the options flows'."""
     try:
-        return hass.config_entries.flow.async_get(flow_id)["step_id"]
+        return (manager or hass.config_entries.flow).async_get(flow_id)["step_id"]
     except UnknownFlow:
         return None
+
+
+async def type_code(hass: HomeAssistant, flow_id: str, code: str, manager=None):
+    """Types the board's code and, if the flow then waits for the board's Allow, follows it to
+    its end: the flow's last result."""
+    manager = manager or hass.config_entries.flow
+    result = await manager.async_configure(flow_id, {"code": code})
+    if result["type"] is FlowResultType.SHOW_PROGRESS:
+        await until(lambda: flow_step(hass, flow_id, manager) != "wait_allow")
+        result = await manager.async_configure(flow_id)
+    return result
 
 
 @pytest.fixture
@@ -119,10 +131,7 @@ async def back_up(hass: HomeAssistant, hub: Hub):
     """The owner backs the hub's site up: HA's flow and the board together. Returns the flow's
     last result and the board's answer."""
     flow_id, job = await start_backup(hass, hub)
-    result = await hass.config_entries.flow.async_configure(flow_id, {"code": hub.code})
-    if result["type"] is FlowResultType.SHOW_PROGRESS:
-        await until(lambda: flow_step(hass, flow_id) != "wait_allow")
-        result = await hass.config_entries.flow.async_configure(flow_id)
+    result = await type_code(hass, flow_id, hub.code)
     answer = await job
     await hass.async_block_till_done()
     return result, answer
