@@ -1,0 +1,13 @@
+{
+  "domain": "chereveco",
+  "name": "Chereveco",
+  "codeowners": ["@mylittleai"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/mylittleai/ha-chereveco",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/mylittleai/ha-chereveco/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

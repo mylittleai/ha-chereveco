@@ -1,0 +1,94 @@
+{
+ "about": "Test vectors for the store, docs/ring-protocol.md sections 10-12. Written by `python -m ring.vectors` (tools/ring/vectors.py). The X25519 private keys are RFC 7748's.",
+ "inputs": {
+  "ring_id": "0102030405060708",
+  "ring_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "nonce": "a0a1a2a3a4a5a6a7a8a9aaab",
+  "private_i": "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a",
+  "private_r": "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb",
+  "nonce_i": "000102030405060708090a0b0c0d0e0f",
+  "nonce_r": "101112131415161718191a1b1c1d1e1f"
+ },
+ "pairing_v2": [
+  {
+   "op": "backup",
+   "site": "",
+   "context": "066261636b75700005626f6172640573746f7265",
+   "commit": "bdd0d7f93599570310fde2d5109cfef9ba858f98fba24ac319af000738949752",
+   "code": "612614",
+   "pair_key": "5c645865528ac3496cfcedf0fb205a7e182dd7e4b03e564102fc05a9207c8def"
+  },
+  {
+   "op": "restore",
+   "site": "0a0b0c0d",
+   "context": "07726573746f726508306130623063306405626f6172640573746f7265",
+   "commit": "47d85855c9154fff1624842b5443a1f5fed0f32c26070a80d93e50440710327e",
+   "code": "909555",
+   "pair_key": "1e4d06138af82cbe6fcda3df5a707d467a64da569afbf09798849524e2ea4e56"
+  }
+ ],
+ "store": {
+  "store_key": "3403cc0f52675c740f6f0d4194694b48f2d61a770bbb5c69391d29120cdf05e2",
+  "upload_plaintext": "{\"v\":1,\"req\":\"00112233aabbccdd\",\"from\":\"1111111111111111\",\"hub\":{\"no\":1,\"m\":\"1111111111111111\",\"a\":\"board-a:7741\",\"t\":[1800000000000,0,\"1111111111111111\"]},\"now\":[1800000000010,0,\"1111111111111111\"],\"epoch\":\"eeeeeeeeeeeeeeee\",\"after\":0,\"e\":[{\"s\":\"p\",\"q\":\"0a1b2c3d\",\"n\":\"site\",\"k\":\"name\",\"t\":[1800000000000,0,\"1111111111111111\"],\"v\":\"Example\",\"seq\":1},{\"s\":\"h\",\"q\":\"0a1b2c3d/s3-lcd-43\",\"n\":\"display\",\"k\":\"bright\",\"t\":[1800000000001,2,\"2222222222222222\"],\"v\":70,\"seq\":2},{\"s\":\"p\",\"q\":\"0a1b2c3d\",\"n\":\"ha\",\"k\":\"token\",\"t\":[1800000000002,0,\"1111111111111111\"],\"v\":\"tokén\",\"x\":1,\"seq\":3},{\"s\":\"p\",\"q\":\"0a1b2c3d\",\"n\":\"old\",\"k\":\"gone\",\"t\":[1800000000003,1,\"2222222222222222\"],\"d\":1,\"seq\":4}],\"upto\":4,\"roster\":[{\"m\":\"2222222222222222\",\"dev\":\"s3-lcd-43\",\"name\":\"Board B\",\"build\":\"v0.9-212-gac2af25\",\"age\":12,\"ip\":\"192.0.2.11\"}],\"more\":false,\"stop\":false}",
+  "upload_box": "01550102030405060708a0a1a2a3a4a5a6a7a8a9aaaba092824703173ac058549a8dfe703cd6dab2deb96e9490b6dfd6c41076c2c364bf969531e2bd43b3127cc9140bdf6657dd87e83984a3c526c9621d672ef4c751369d4c9f4d3fae9a5feca7fe6037bf8cea473f85c157ce7da44edde6f62aa90287ae483c8c501bc4ebfb4c16510c4bdffc51ab421b3e359e00d0da267483ff39c0621852292a1ed1442261da8c011f7452b9921d904de757efa47e7facc3a5d7d3a4771b07beb444be0a14f1b358056302ed814cbcddb4fb401a95d554c1c9967e8ca5286ce20a31671ac25f41e6b28407d351b5a5f79ce6b0c894e0f066d800a64a8ae5972ca0e9e3d6b16bf080e552f17c470180279bbcd1f14ee2175c1a6454ff85a960205822942dfeb41fe8c6dc4814083f6af89cfccdbd6c719b90b87d427f79d5be153f88a68b0d6a685fc49db1cc16fb1d140e6335e4f4ca8f80057e94c994ed09e41e8fdf3b3000cf233bda014f946f6ceef32fe30e2cb744bb1e78f0acd461df3a65dae346dce9c3731c183de67e1972ec700503b9d526b195e1b5ebcc8ffe57a41826ba16766adfc5781ba129f4e33ae2cd9d250fe1864b1e20052ce834491b91186f6c0d1cf4111a8816aa050f78daad7380ec866a768ad4bbc986c85cd9615c9335ceb45662841ddcdf1e39dbe1d26aee4a0611e884cae5a6eb26087f3283572e36d45609b6782327a3f333c755f35f2e1f083f01a74812b9c181b2acbb5dc3509325aeac022ea23974cd32ac37fdd4d51862ba90dc677da7ed8fc1cab3daaeecd66199795501ff805159aa145be0f1686a2567c1ffbd369dc011e2e443ae9534db3a323c3604266dfaef342af65a95cbcae72ff0796e9fb3f29db51bc2e17dfcad7cfc11def8c6db57b06f7979997ec60f9dbb0b1529198065f5d7a7add1fe39830029101452fdffb5dafdedbd3d15ee6f78727a622018d3cac7dfc33265cbfb003479bd900f22b96ada5448f2b9a6b291a6034aff23ecca509fbad6d6a55cfa99d59010a62cc92eb44529fe73274d605f36436187c3087ccf8fd579aa75036872b4cc5f5d16276e51d4449365a2252629bf680837d90ec8603cb1596143300e256d26f18d32840c438d7bee457c9031515449675b8d96249c650c33052e2b7afab20b6e693afd874a89a0a5a67161e69b31e473161fef692473b4b7c091a2899723aa5358409a11b7285ed684ad2ed912a9c73666e1ac",
+  "ack_plaintext": "{\"v\":1,\"req\":\"00112233aabbccdd\",\"epoch\":\"eeeeeeeeeeeeeeee\",\"ack\":4}",
+  "ack_box": "01410102030405060708a0a1a2a3a4a5a6a7a8a9aaaba092824703173ac058549a8dfe703cd6dab2deb96e9490b6dfd6c41076c2c364bf959731ecf75bab01289d405f8b320389d3bc6dd0f791728e6c132d3af58e49778b5f0f1db67ef1dba3d3c2efe815c7401c4d"
+ },
+ "snapshot": {
+  "entries": [
+   {
+    "s": "p",
+    "q": "0a1b2c3d",
+    "n": "site",
+    "k": "name",
+    "t": [
+     1800000000000,
+     0,
+     "1111111111111111"
+    ],
+    "v": "Example"
+   },
+   {
+    "s": "h",
+    "q": "0a1b2c3d/s3-lcd-43",
+    "n": "display",
+    "k": "bright",
+    "t": [
+     1800000000001,
+     2,
+     "2222222222222222"
+    ],
+    "v": 70
+   },
+   {
+    "s": "p",
+    "q": "0a1b2c3d",
+    "n": "ha",
+    "k": "token",
+    "t": [
+     1800000000002,
+     0,
+     "1111111111111111"
+    ],
+    "v": "tokén",
+    "x": 1
+   },
+   {
+    "s": "p",
+    "q": "0a1b2c3d",
+    "n": "old",
+    "k": "gone",
+    "t": [
+     1800000000003,
+     1,
+     "2222222222222222"
+    ],
+    "d": 1
+   }
+  ],
+  "sha256": "497c60625da4d354517b6ef685e1a39a4f990adf589cd33590d35f5902bcfb81",
+  "request_box": "01500000000000000000a0a1a2a3a4a5a6a7a8a9aaab8790bfab1ed75c2183f3768f382a222c76cbe05cff03553198c7cf47a0fcf13a",
+  "page_plaintext": "{\"v\":2,\"page\":0,\"of\":1,\"count\":4,\"sha256\":\"497c60625da4d354517b6ef685e1a39a4f990adf589cd33590d35f5902bcfb81\",\"e\":[{\"s\":\"p\",\"q\":\"0a1b2c3d\",\"n\":\"site\",\"k\":\"name\",\"t\":[1800000000000,0,\"1111111111111111\"],\"v\":\"Example\"},{\"s\":\"h\",\"q\":\"0a1b2c3d/s3-lcd-43\",\"n\":\"display\",\"k\":\"bright\",\"t\":[1800000000001,2,\"2222222222222222\"],\"v\":70},{\"s\":\"p\",\"q\":\"0a1b2c3d\",\"n\":\"ha\",\"k\":\"token\",\"t\":[1800000000002,0,\"1111111111111111\"],\"v\":\"tokén\",\"x\":1},{\"s\":\"p\",\"q\":\"0a1b2c3d\",\"n\":\"old\",\"k\":\"gone\",\"t\":[1800000000003,1,\"2222222222222222\"],\"d\":1}]}",
+  "page_box": "01530000000000000000a0a1a2a3a4a5a6a7a8a9aaab8790bfab1ed75c2183f3768f382a227d3b358b2b56fc3e9efe7e0d19b94ab7673c793468b4d4fedc2ffca72033681fa0d8bb89900de2c2005687f57d9d1be7fda231c0a59dd26ab9924410407fed5cc42cf03d0f8699d32247795e709793680a877212065bd8501a8618346473a74db697016d8dda80dc61aecda9a6bfcaa7cc2647c5c83504f03949afc0f3cfbbbe28e8051505f8e27d7a3c49ede0ffb981463dbac069a9ebe520ab241588c467338f13125ac06a67988032ab54c9013c6e93c2600d70df18baa6ee09a1c51f5ef58f9bd43942b61edcb108cdb549ccedf47fab5256aefb9bd4222ffc17c58c75356997aa0e81348abe0a2a41594dc8944be3a1a3a62f5dabea1d1cbf9ff0faf5d82f740baa2158a51f0842e63aa587147258952fe662edfc02b1c78ce19042484aafe59f0292410868ef8f5db8d019ea6e7a8c64420b97f9df37a3e480ce7d72a9f65971a8fe22f73f4e020def5ea2a0bc2598c6777614a33189febfb8f51b9a31c808ed9e6b16a874e83393b264169e8cbb9cafb46ca235c10192b73e62ccfb653b664efc05d554c881f9f82d25f069a47d668c14e2dc1118092eab16c49b6c5467d1cba016b7e5e3e2c7f98a03e31ad7aba791e106419c6e22d73efc733428caf5b9f0a82464cf3c71c9a525f6da8d0e8ba758e0092fab963d6596f977b1004cc44767f3cbd5c0fce212bec4e8460932ce1380afe10fd0dcd01dccebea47a3343e55bbef1889eed8d23c71751d61d1"
+ }
+}
